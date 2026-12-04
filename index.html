@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Qotb Electric Store — معرض المنتجات والأسعار</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./Screenshot%202026-11-22%20155402.png">
+  <link rel="apple-touch-icon" href="./Screenshot%202026-11-22%20155402.png">
+  <meta name="theme-color" content="#13294B">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Qotb Electric Store">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -1173,6 +1180,7 @@
       </div>
     </div>
     <div class="header-actions">
+      <button type="button" id="installAppBtn" class="btn btn-info-card" style="display:none;" onclick="installPwaApp()">📲 تثبيت التطبيق</button>
       <button class="btn btn-cart" onclick="openCartModal()">🛒 السلة <span id="cartCountBadge" class="cart-count-pill">0</span></button>
       <button class="btn btn-info-card" onclick="openModal('companyModal')">📍 بيانات الشركة</button>
       <button class="btn btn-brand" onclick="openAdminGate()">⚙️ إدارة المنتجات</button>
@@ -1676,6 +1684,7 @@
   const CUST_STORAGE_KEY = "qotb_electric_customer_v1";
   const NOTES_STORAGE_KEY = "qotb_electric_notes_v1";
   const FLASH_CAMPAIGNS_KEY = "qotb_flash_campaigns_v1";
+  const PRODUCTS_CACHE_KEY = "qotb_electric_products_cache_v1";
   const MAX_WA_ITEMS = 20;
   const ITEMS_PER_IMAGE = 15;
   // ==============================================================
@@ -1695,6 +1704,7 @@
   let toastTimer = null;
   let flashTimerInterval = null;
   let extraNotesMap = {};
+  let deferredInstallPrompt = null;
 
   const PLACEHOLDER_IMG = "https://via.placeholder.com/400x300?text=No+Image";
 
@@ -1706,10 +1716,55 @@
     loadCartFromStorage();
     loadCustomerMeta();
     updateCartBadge();
+    updateInstallButtonVisibility();
     toggleCustomFlashDateTime();
     startFlashLoop();
     fetchProducts();
   };
+
+  function isAppRunningStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  }
+
+  function updateInstallButtonVisibility() {
+    const btn = document.getElementById("installAppBtn");
+    if (!btn) return;
+    if (isAppRunningStandalone()) {
+      btn.style.display = "none";
+      return;
+    }
+    btn.style.display = deferredInstallPrompt ? "inline-flex" : "none";
+  }
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallButtonVisibility();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallButtonVisibility();
+    showCartToast("تم تثبيت تطبيق Qotb Electric Store على جهازك ✓");
+  });
+
+  async function installPwaApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    updateInstallButtonVisibility();
+    if (choice && choice.outcome === "accepted") {
+      showCartToast("جاري تثبيت التطبيق...");
+    }
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      updateInstallButtonVisibility();
+    });
+  }
 
   function applyBranding() {
     document.title = `${STORE_NAME} — معرض المنتجات والأسعار`;
@@ -2757,6 +2812,7 @@
       const json = await res.json();
       if (json.status === "success") {
         allProducts = json.data;
+        try { localStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify(allProducts)); } catch (e) {}
         syncCampaignsWithSheetProducts();
         populateCategories();
         renderJumiaFlashSection();
@@ -2770,7 +2826,22 @@
       }
     } catch (err) {
       console.error("FETCH_ERROR:", err);
-      document.getElementById("loader").innerText = "حدث خطأ في تحميل البيانات: " + err.message;
+      try {
+        const cachedRaw = localStorage.getItem(PRODUCTS_CACHE_KEY);
+        const cachedData = cachedRaw ? JSON.parse(cachedRaw) : null;
+        if (Array.isArray(cachedData) && cachedData.length) {
+          allProducts = cachedData;
+          syncCampaignsWithSheetProducts();
+          populateCategories();
+          renderJumiaFlashSection();
+          renderProducts();
+          showCartToast("الاتصال مقطوع — يتم عرض آخر نسخة محفوظة");
+        } else {
+          document.getElementById("loader").innerText = "حدث خطأ في تحميل البيانات: " + err.message;
+        }
+      } catch (e) {
+        document.getElementById("loader").innerText = "حدث خطأ في تحميل البيانات: " + err.message;
+      }
     } finally {
       document.getElementById("loader").style.display = "none";
     }
