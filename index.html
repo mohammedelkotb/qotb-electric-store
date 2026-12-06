@@ -151,7 +151,7 @@
     /* Container & Filters */
     .container { max-width: 1200px; margin: 20px auto; padding: 0 16px; }
 
-    /* Single Collapsible Flash Sale Section for Customer */
+    /* Single Collapsible Flash Sale Section */
     .flash-section {
       display: none;
       background: #ffffff;
@@ -294,9 +294,10 @@
       border-radius: 999px;
       font-size: 0.74rem;
       font-weight: 800;
-      z-index: 2;
+      z-index: 4;
     }
     .flash-img-wrap {
+      position: relative;
       height: 140px;
       background: #f8fafc;
       display: flex;
@@ -304,55 +305,111 @@
       justify-content: center;
       cursor: pointer;
       border-bottom: 1px solid #f1f5f9;
+      overflow: hidden;
     }
-    .flash-img-wrap img {
+    .flash-img-wrap img.product-main-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       padding: 8px;
+      position: relative;
+      z-index: 1;
     }
-    .flash-card-body {
-      padding: 10px;
-      flex: 1;
+
+    /* علامة مائية رمادية للوجو تغطي الصورة بالكامل لحماية اللقطات */
+    .full-logo-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      place-items: center;
+      gap: 6px;
+      padding: 8px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .full-logo-watermark.large {
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 14px;
+      padding: 16px;
+    }
+    .full-logo-watermark img.wm-tile-img {
+      max-width: 78%;
+      max-height: 78%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      filter: grayscale(100%) contrast(0.95);
+      opacity: 0.22;
+      transform: rotate(-16deg);
+    }
+    .full-logo-watermark.large img.wm-tile-img {
+      max-width: 72%;
+      max-height: 72%;
+      opacity: 0.2;
+    }
+    .full-logo-watermark span.wm-tile-text {
+      color: #788292;
+      font-size: 0.78rem;
+      font-weight: 800;
+      opacity: 0.34;
+      transform: rotate(-16deg);
+      letter-spacing: 0.4px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .full-logo-watermark.large span.wm-tile-text {
+      font-size: 0.96rem;
+    }
+
+    .brand-placeholder-box {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top right, #1e3d6e 0%, #13294B 68%, #0d1d36 100%);
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 14px;
+      position: relative;
+      user-select: none;
     }
-    .flash-card-title {
-      margin: 0 0 5px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: var(--primary);
-      cursor: pointer;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      min-height: 2.5em;
+    .brand-placeholder-box::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(212, 168, 67, 0.45);
+      border-radius: 10px;
+      pointer-events: none;
     }
-    .flash-prices {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .flash-price-now {
+    .brand-placeholder-ar {
+      color: #ffffff;
       font-size: 1.05rem;
       font-weight: 800;
-      color: var(--brand-red);
+      letter-spacing: 0.2px;
+      line-height: 1.35;
     }
-    .flash-price-old {
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-decoration: line-through;
+    .brand-placeholder-en {
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: 0.6px;
     }
-    .flash-add-btn {
-      margin-top: auto;
-      width: 100%;
-      justify-content: center;
-      padding: 7px 10px;
-      font-size: 0.8rem;
+    .brand-placeholder-box.compact .brand-placeholder-ar { font-size: 0.9rem; }
+    .brand-placeholder-box.compact .brand-placeholder-en { font-size: 0.68rem; }
+    .brand-placeholder-box.large {
+      height: 300px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
+    .brand-placeholder-box.large .brand-placeholder-ar { font-size: 1.55rem; }
+    .brand-placeholder-box.large .brand-placeholder-en { font-size: 1.02rem; }
 
     .controls {
       background: var(--card);
@@ -424,7 +481,7 @@
       border-radius: 20px;
       font-size: 0.78rem;
       font-weight: 700;
-      z-index: 2;
+      z-index: 4;
       box-shadow: 0 2px 6px rgba(200, 35, 51, 0.25);
     }
     .img-count {
@@ -436,6 +493,7 @@
       padding: 2px 8px;
       border-radius: 12px;
       font-size: 0.75rem;
+      z-index: 3;
     }
     .card-img-wrap {
       position: relative;
@@ -445,11 +503,13 @@
       overflow: hidden;
       border-bottom: 1px solid var(--border);
     }
-    .card-img-wrap img {
+    .card-img-wrap img.product-main-img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       padding: 8px;
+      position: relative;
+      z-index: 1;
     }
     .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
     .sku-tag {
@@ -762,7 +822,16 @@
     .close-btn { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: bold; color: var(--primary); flex-shrink: 0; }
 
     /* Product Details Gallery & Extra Note */
-    .gallery-main { width: 100%; height: 300px; object-fit: contain; background: #f8fafc; border-radius: 10px; border: 1px solid var(--border); }
+    .det-gallery-stage {
+      position: relative;
+      width: 100%;
+      height: 300px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .gallery-main { width: 100%; height: 100%; object-fit: contain; position: relative; z-index: 1; }
     .thumbs { display: flex; gap: 8px; margin-top: 10px; overflow-x: auto; padding-bottom: 4px; }
     .thumbs img { width: 65px; height: 65px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex-shrink: 0; }
     .thumbs img.active { border-color: var(--brand-red); }
@@ -1115,6 +1184,20 @@
       border-radius: 6px;
       padding: 2px;
     }
+    .admin-thumb-brand {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
 
     .admin-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
     .admin-table th, .admin-table td { border: 1px solid var(--border); padding: 8px; text-align: right; vertical-align: middle; }
@@ -1128,7 +1211,7 @@
       .grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
       .flash-card { flex: 0 0 195px; }
       .card-img-wrap { height: 195px; }
-      .gallery-main { height: 270px; }
+      .det-gallery-stage, .brand-placeholder-box.large { height: 270px; }
       .cart-actions-row { grid-template-columns: 1fr; }
       .bulk-grid, .flash-meta-grid { grid-template-columns: 1fr 1fr; }
       .bulk-sub-row { grid-template-columns: 1fr; }
@@ -1160,7 +1243,7 @@
       .cart-price-input { width: 72px; }
       .modal-backdrop { padding: 10px; }
       .modal { padding: 15px; border-radius: 12px; max-height: 92vh; }
-      .gallery-main { height: 220px; }
+      .det-gallery-stage, .brand-placeholder-box.large { height: 220px; }
       .form-grid { grid-template-columns: 1fr; }
       .dev-watermark { bottom: 8px; left: 8px; padding: 3px 10px; opacity: 0.72; }
       .sig-script { font-size: 1.15rem; }
@@ -1399,7 +1482,7 @@
       <h3 id="detTitle" style="margin:0;"></h3>
       <button class="close-btn" onclick="closeModal('detailsModal')">✕</button>
     </div>
-    <img id="detMainImg" class="gallery-main" src="" alt="">
+    <div id="detGalleryStage" class="det-gallery-stage"></div>
     <div id="detThumbs" class="thumbs"></div>
     <div style="margin-top: 14px;">
       <span id="detSku" class="sku-tag"></span>
@@ -1706,7 +1789,38 @@
   let extraNotesMap = {};
   let deferredInstallPrompt = null;
 
-  const PLACEHOLDER_IMG = "https://via.placeholder.com/400x300?text=No+Image";
+  function renderBrandPlaceholderHtml(sizeClass = "") {
+    return `
+      <div class="brand-placeholder-box ${sizeClass}">
+        <span class="brand-placeholder-ar">قطب إلكتريك استور</span>
+        <span class="brand-placeholder-en">Qotb Electric Store</span>
+      </div>
+    `;
+  }
+
+  function renderFullGrayWatermarkHtml(sizeClass = "") {
+    const tilesCount = sizeClass === "large" ? 6 : 4;
+    const hasLogo = Boolean(LOGO_URL && LOGO_URL.trim());
+    const tileHtml = hasLogo
+      ? `<img src="${LOGO_URL.trim()}" alt="" class="wm-tile-img" loading="lazy">`
+      : `<span class="wm-tile-text">${STORE_NAME}</span>`;
+    return `
+      <div class="full-logo-watermark ${sizeClass}" aria-hidden="true">
+        ${Array(tilesCount).fill(tileHtml).join("")}
+      </div>
+    `;
+  }
+
+  function renderProductMediaHtml(images, altText, sizeClass = "") {
+    const validImgs = Array.isArray(images) ? images.filter(Boolean) : [];
+    if (!validImgs.length) {
+      return renderBrandPlaceholderHtml(sizeClass);
+    }
+    return `
+      <img class="product-main-img" src="${validImgs[0]}" alt="${altText || STORE_NAME}" loading="lazy">
+      ${renderFullGrayWatermarkHtml(sizeClass)}
+    `;
+  }
 
   window.onload = function () {
     applyBranding();
@@ -1849,7 +1963,6 @@
     return `${cleanName}||${cleanEnd || "UNTIL_STOCK"}`;
   }
 
-  // قراءة حالة الفلاش الفعّال للمنتج مباشرة من بيانات الشيت المحمّلة
   function getProductActiveCampaign(productId) {
     const prod = allProducts.find(x => x.id === productId);
     if (!prod || !prod.active || !prod.flashSale) return null;
@@ -1879,7 +1992,6 @@
     return Boolean(getProductActiveCampaign(p.id));
   }
 
-  // مزامنة أسماء ومنتجات الحملات المحفوظة مع الشيت ومزامنة حالة كل حملة من منتجاتها في الشيت
   function syncCampaignsWithSheetProducts() {
     const now = Date.now();
     const activeSheetFlash = allProducts.filter(p => {
@@ -1927,7 +2039,6 @@
       }
     });
 
-    // إذا لم يعد أي منتج من الحملة مفعّلًا في الشيت، نجعل حالتها متوقفة لتطابق الشيت على كل الأجهزة
     flashCampaigns.forEach(c => {
       const ids = Array.isArray(c.productIds) ? c.productIds : [];
       const anyActiveInSheet = ids.some(id => {
@@ -1943,7 +2054,6 @@
     saveFlashCampaignsToStorage();
   }
 
-  // تجميع كل المنتجات النشطة في الفلاش من الشيت مباشرة لتظهر لكل الزوار على أي جهاز
   function getUnifiedCustomerFlashProducts() {
     const seenIds = new Set();
     const merged = [];
@@ -2037,14 +2147,13 @@
 
     track.innerHTML = flashList.map(p => {
       const info = getPriceDisplayInfo(p);
-      const imgUrl = p.images && p.images.length ? p.images[0] : PLACEHOLDER_IMG;
       const discLabel = info.discountPct > 0 ? `-${formatMoney(info.discountPct)}%` : "فلاش سيل";
 
       return `
         <div class="flash-card">
           <span class="flash-disc-badge">${discLabel}</span>
           <div class="flash-img-wrap" onclick="openDetails('${p.id}')">
-            <img src="${imgUrl}" alt="${p.name}" loading="lazy">
+            ${renderProductMediaHtml(p.images, p.name, "compact")}
           </div>
           <div class="flash-card-body">
             <h3 class="flash-card-title" onclick="openDetails('${p.id}')">${p.name}</h3>
@@ -2990,7 +3099,6 @@
     showCartToast(`تم حفظ "${camp.name}" (${camp.productIds.length} منتج) في القائمة`);
   }
 
-  // إرسال حالة التشغيل أو الإيقاف إلى الشيت مباشرة لتسمّع على كل الأجهزة
   async function setCampaignSheetState(campaignId, enabled) {
     const camp = flashCampaigns.find(c => c.id === campaignId);
     if (!camp) return;
@@ -3302,7 +3410,6 @@
     }
 
     grid.innerHTML = filtered.map(p => {
-      const mainImg = p.images.length ? p.images[0] : PLACEHOLDER_IMG;
       const info = getPriceDisplayInfo(p);
       const waMsg = encodeURIComponent(`مرحباً (${STORE_NAME})، أريد الاستفسار/الطلب:\nالمنتج: ${p.name}\nالكود: ${p.sku || "غير محدد"}\nالسعر: ${formatMoney(info.finalPrice)} ج.م`);
 
@@ -3310,7 +3417,7 @@
         <div class="card">
           ${info.badgeText ? `<div class="badge">${info.badgeText}</div>` : ""}
           <div class="card-img-wrap" onclick="openDetails('${p.id}')">
-            <img src="${mainImg}" alt="${p.name}" loading="lazy">
+            ${renderProductMediaHtml(p.images, p.name)}
             ${p.images.length > 1 ? `<div class="img-count">📷 ${p.images.length} صور</div>` : ""}
           </div>
           <div class="card-body">
@@ -3350,14 +3457,22 @@
       noteEl.classList.remove("visible");
     }
 
-    const imgs = p.images.length ? p.images : [PLACEHOLDER_IMG];
-    const mainImgEl = document.getElementById("detMainImg");
-    mainImgEl.src = imgs[0];
-
+    const validImgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+    const stageEl = document.getElementById("detGalleryStage");
     const thumbsEl = document.getElementById("detThumbs");
-    thumbsEl.innerHTML = imgs.length > 1 ? imgs.map((url, idx) => `
-      <img src="${url}" class="${idx === 0 ? 'active' : ''}" onclick="switchGalleryImg(this, '${url}')">
-    `).join("") : "";
+
+    if (validImgs.length) {
+      stageEl.innerHTML = `
+        <img id="detMainImg" class="gallery-main" src="${validImgs[0]}" alt="${p.name}">
+        ${renderFullGrayWatermarkHtml("large")}
+      `;
+      thumbsEl.innerHTML = validImgs.length > 1 ? validImgs.map((url, idx) => `
+        <img src="${url}" class="${idx === 0 ? 'active' : ''}" onclick="switchGalleryImg(this, '${url}')">
+      `).join("") : "";
+    } else {
+      stageEl.innerHTML = renderBrandPlaceholderHtml("large");
+      thumbsEl.innerHTML = "";
+    }
 
     const info = getPriceDisplayInfo(p);
     document.getElementById("detPriceBox").innerHTML = `
@@ -3376,7 +3491,8 @@
   }
 
   function switchGalleryImg(thumb, url) {
-    document.getElementById("detMainImg").src = url;
+    const mainImg = document.getElementById("detMainImg");
+    if (mainImg) mainImg.src = url;
     document.querySelectorAll("#detThumbs img").forEach(i => i.classList.remove("active"));
     thumb.classList.add("active");
   }
@@ -3987,7 +4103,10 @@
     tbody.innerHTML = filtered.map(p => {
       const info = getPriceDisplayInfo(p);
       const discLabel = getProductCurrentDiscountLabel(p);
-      const thumb = p.images && p.images.length ? p.images[0] : PLACEHOLDER_IMG;
+      const validImgs = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+      const thumbHtml = validImgs.length
+        ? `<img src="${validImgs[0]}" class="admin-thumb" alt="">`
+        : `<span class="admin-thumb-brand" title="قطب إلكتريك استور">Qotb</span>`;
       const checkedAttr = selectedAdminIds.has(p.id) ? "checked" : "";
       const hasNoteIcon = getProductExtraNote(p).trim() ? ` <span title="يوجد ملاحظة إضافية للعميل">📌</span>` : "";
       const flashTag = isProductFlashActive(p) ? ` <span style="color:var(--brand-red); font-weight:800;">⚡</span>` : "";
@@ -3995,7 +4114,7 @@
       return `
         <tr>
           <td style="text-align:center;"><input type="checkbox" ${checkedAttr} onchange="toggleAdminSelect('${p.id}', this.checked)"></td>
-          <td style="text-align:center;"><img src="${thumb}" class="admin-thumb" alt=""></td>
+          <td style="text-align:center;">${thumbHtml}</td>
           <td><code>${p.sku || "-"}</code></td>
           <td><strong>${p.name}</strong>${flashTag}${hasNoteIcon}</td>
           <td>${p.category || "عام"}</td>
