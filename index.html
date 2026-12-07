@@ -316,54 +316,43 @@
       z-index: 1;
     }
 
-    /* علامة مائية رمادية للوجو تغطي الصورة بالكامل لحماية اللقطات */
-    .full-logo-watermark {
+    /* علامة مائية واحدة رمادية للوجو في منتصف الصورة مع وضوح تام للبيانات */
+    .single-logo-watermark {
       position: absolute;
       inset: 0;
       pointer-events: none;
       z-index: 2;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      place-items: center;
-      gap: 6px;
-      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
       overflow: hidden;
       user-select: none;
     }
-    .full-logo-watermark.large {
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(2, 1fr);
-      gap: 14px;
-      padding: 16px;
-    }
-    .full-logo-watermark img.wm-tile-img {
+    .single-logo-watermark img.wm-center-img {
       max-width: 78%;
       max-height: 78%;
       width: auto;
       height: auto;
       object-fit: contain;
-      filter: grayscale(100%) contrast(0.95);
-      opacity: 0.22;
-      transform: rotate(-16deg);
+      filter: grayscale(100%) contrast(0.92);
+      opacity: 0.15;
     }
-    .full-logo-watermark.large img.wm-tile-img {
-      max-width: 72%;
-      max-height: 72%;
-      opacity: 0.2;
+    .single-logo-watermark.large img.wm-center-img {
+      max-width: 66%;
+      max-height: 66%;
+      opacity: 0.13;
     }
-    .full-logo-watermark span.wm-tile-text {
-      color: #788292;
-      font-size: 0.78rem;
+    .single-logo-watermark span.wm-center-text {
+      color: #64748b;
+      font-size: 0.92rem;
       font-weight: 800;
-      opacity: 0.34;
-      transform: rotate(-16deg);
+      opacity: 0.22;
       letter-spacing: 0.4px;
       text-align: center;
-      line-height: 1.2;
     }
-    .full-logo-watermark.large span.wm-tile-text {
-      font-size: 0.96rem;
+    .single-logo-watermark.large span.wm-center-text {
+      font-size: 1.25rem;
     }
 
     .brand-placeholder-box {
@@ -1798,15 +1787,14 @@
     `;
   }
 
-  function renderFullGrayWatermarkHtml(sizeClass = "") {
-    const tilesCount = sizeClass === "large" ? 6 : 4;
+  function renderSingleGrayWatermarkHtml(sizeClass = "") {
     const hasLogo = Boolean(LOGO_URL && LOGO_URL.trim());
-    const tileHtml = hasLogo
-      ? `<img src="${LOGO_URL.trim()}" alt="" class="wm-tile-img" loading="lazy">`
-      : `<span class="wm-tile-text">${STORE_NAME}</span>`;
+    const contentHtml = hasLogo
+      ? `<img src="${LOGO_URL.trim()}" alt="" class="wm-center-img" loading="lazy">`
+      : `<span class="wm-center-text">${STORE_NAME}</span>`;
     return `
-      <div class="full-logo-watermark ${sizeClass}" aria-hidden="true">
-        ${Array(tilesCount).fill(tileHtml).join("")}
+      <div class="single-logo-watermark ${sizeClass}" aria-hidden="true">
+        ${contentHtml}
       </div>
     `;
   }
@@ -1818,7 +1806,7 @@
     }
     return `
       <img class="product-main-img" src="${validImgs[0]}" alt="${altText || STORE_NAME}" loading="lazy">
-      ${renderFullGrayWatermarkHtml(sizeClass)}
+      ${renderSingleGrayWatermarkHtml(sizeClass)}
     `;
   }
 
@@ -3464,7 +3452,7 @@
     if (validImgs.length) {
       stageEl.innerHTML = `
         <img id="detMainImg" class="gallery-main" src="${validImgs[0]}" alt="${p.name}">
-        ${renderFullGrayWatermarkHtml("large")}
+        ${renderSingleGrayWatermarkHtml("large")}
       `;
       thumbsEl.innerHTML = validImgs.length > 1 ? validImgs.map((url, idx) => `
         <img src="${url}" class="${idx === 0 ? 'active' : ''}" onclick="switchGalleryImg(this, '${url}')">
